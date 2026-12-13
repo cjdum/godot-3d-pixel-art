@@ -1,8 +1,8 @@
-<h1 align="center">3D Pixel Art Camera for Godot 4</h1>
+<h1 align="center">Pixel-Perfect 3D for Godot 4</h1>
 
 <p align="center">
-  <b>Make your 3D game look like crisp pixel art, with no shimmer when the camera moves.</b><br>
-  The t3ssel8r technique as one drop-in node, plus the fixes you need after it.
+  <b>The t3ssel8r pixel-art look, without the shimmer.</b><br>
+  Render your 3D game as crisp pixel art that holds perfectly still while the camera moves. One drop-in node.
 </p>
 
 <p align="center">
@@ -167,6 +167,7 @@ It's pulled out of a neon-noir action game I built in Godot with AI agents. Ever
 </p>
 
 **More from the same game:**
+- [**codex-imagegen**](https://github.com/cjdum/codex-imagegen): give Claude Code image generation, on the ChatGPT plan you already pay for. No API key.
 - [**godot-ai-paintover**](https://github.com/cjdum/godot-ai-paintover): turn a grey-box level into a hand-painted one. An image model paints it, and Godot projects the paint back onto the 3D and lights it live. It made the street above.
 - [**claude-gamedev-skills**](https://github.com/cjdum/claude-gamedev-skills): six skills that make Claude Code think like a game designer.
 
