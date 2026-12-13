@@ -131,6 +131,7 @@ It's pulled out of a neon-noir action game I built in Godot with AI agents. Ever
 </p>
 
 More from the same project:
+- [**godot-painted-places**](https://github.com/cjdum/godot-painted-places): the painted-street pipeline. An image model paints your blockout, projected back onto the 3D shapes with live light and wet-floor reflections. Includes a Codex CLI image tool.
 - [**game-dev-skills**](https://github.com/cjdum/game-dev-skills): six skills that make Claude Code think like a game designer.
 
 ## How the snap works
