@@ -81,6 +81,9 @@ var shift_px := Vector2.ZERO         # the snap's leftover, as a shift of the pi
 var origin_px := Vector2.ZERO        # where the texture's top-left corner lies on screen
 var cell_index := Vector2i.ZERO      # the camera's whole-texel position, mod 4: anchors the dither to the world
 
+var _draw_origin := Vector2.ZERO
+var _draw_factor := 3
+
 var _texel_ref := 0.0
 var _anchor := Vector2.ZERO
 var _texts: Dictionary = {}
@@ -156,9 +159,43 @@ func _process(_delta: float) -> void:
 	update_view()
 
 
-## Where a world point shows on screen, in screen pixels, through the pixel view.
+## Where a world point shows on screen through the pixel view, in viewport coordinates: the space Control
+## positions and get_mouse_position() use, whatever the project's stretch mode.
 func screen_point(p: Vector3) -> Vector2:
-	return origin_px + cam.unproject_position(p) / float(supersample) * float(pixel_size)
+	return (_draw_origin + cam.unproject_position(p) / float(supersample) * float(_draw_factor)) / _px_scale()
+
+
+## Like Camera3D.project_ray_origin, for a point on screen through the pixel view (viewport coordinates, such as
+## a mouse event's position). Use it with project_ray_normal for mouse picking that matches what is drawn.
+func project_ray_origin(screen_pos: Vector2) -> Vector3:
+	return cam.project_ray_origin(_to_texture(screen_pos))
+
+
+## Like Camera3D.project_ray_normal, for a point on screen through the pixel view.
+func project_ray_normal(screen_pos: Vector2) -> Vector3:
+	return cam.project_ray_normal(_to_texture(screen_pos))
+
+
+func _to_texture(screen_pos: Vector2) -> Vector2:
+	return (screen_pos * _px_scale() - _draw_origin) / float(_draw_factor) * float(supersample)
+
+
+# Render pixels per viewport unit (2 under a 2x canvas_items stretch, 1 otherwise).
+func _px_scale() -> Vector2:
+	var root := get_tree().root
+	var vis := root.get_visible_rect().size
+	if vis.x <= 0.0 or vis.y <= 0.0:
+		return Vector2.ONE
+	return Vector2(_render_size(root)) / vis
+
+
+# The size the 3D view is really drawn at: the window under "disabled" and "canvas_items" stretch, the base size
+# under "viewport" stretch.
+func _render_size(root: Window) -> Vector2i:
+	if root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT:
+		var v := root.get_visible_rect().size
+		return Vector2i(roundi(v.x), roundi(v.y))
+	return root.size
 
 
 ## Turns sharp floating text on or off.
@@ -189,7 +226,7 @@ func update_view() -> void:
 	if sv.world_3d != source.get_world_3d():
 		sv.world_3d = source.get_world_3d()
 		text_sv.world_3d = source.get_world_3d()
-	var wpx := root.size
+	var wpx := _render_size(root)
 	texels = Vector2i(int(ceilf(float(wpx.x) / float(pixel_size))) + 2 * MARGIN, int(ceilf(float(wpx.y) / float(pixel_size))) + 2 * MARGIN)
 	var want := texels * supersample
 	if sv.size != want:
@@ -207,8 +244,10 @@ func update_view() -> void:
 	var draw_origin := origin_px
 	if zoom_extra > 0:
 		draw_factor = pixel_size + zoom_extra
-		var at := screen_point(zoom_at)
+		var at := origin_px + cam.unproject_position(zoom_at) / float(supersample) * float(pixel_size)
 		draw_origin = (at - (at - origin_px) * float(draw_factor) / float(pixel_size)).round()
+	_draw_origin = draw_origin
+	_draw_factor = draw_factor
 	var m := rect.material as ShaderMaterial
 	m.set_shader_parameter("origin_px", draw_origin)
 	m.set_shader_parameter("factor", float(draw_factor))
